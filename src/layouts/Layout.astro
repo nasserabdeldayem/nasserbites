@@ -24,6 +24,12 @@ const site = Astro.site ?? Astro.url;
 const pageUrl = new URL(Astro.url.pathname, site).href;
 const imageUrl = image ? new URL(image, site).href : undefined;
 
+// Cloudflare Web Analytics: page views without cookies.
+// Paste the token from dash.cloudflare.com → Analytics & Logs → Web Analytics → your site.
+// Left empty, nothing is loaded. Only counts on the live site, not the local preview.
+const analyticsToken = "";
+const trackViews = analyticsToken !== "" && import.meta.env.PROD;
+
 const prefix = prefixOf(lang);
 const current = Astro.url.pathname;
 const otherLang: Lang = lang === "ar" ? "en" : "ar";
@@ -79,6 +85,15 @@ const nav = [
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@600;700&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    {trackViews && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analyticsToken })}
+      ></script>
+    )}
   </head>
 
   <body>
